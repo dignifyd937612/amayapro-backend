@@ -1,3 +1,4 @@
+
 import mongoose from "mongoose";
 
 const leadNoteSchema = new mongoose.Schema(
@@ -58,6 +59,21 @@ const contactMessageSchema = new mongoose.Schema(
       trim: true,
       minlength: 10,
       maxlength: 3000,
+    },
+
+    // Optional enquiry information
+    organisationType: {
+      type: String,
+      trim: true,
+      maxlength: 100,
+      default: null,
+    },
+
+    enquiryType: {
+      type: String,
+      trim: true,
+      maxlength: 100,
+      default: null,
     },
 
     // Website attribution, assigned by backend
