@@ -1,8 +1,12 @@
+
 import mongoose from "mongoose";
 import ContactMessage from "../models/ContactMessage.js";
 
 const escapeRegex = (value) =>
     value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+
+const LEAD_LIST_FIELDS =
+    "_id name email phone message organisationType enquiryType source sourceOrigin status followUpAt isArchived createdAt updatedAt";
 
 export const getLeads = async (req, res, next) => {
     try {
@@ -17,6 +21,7 @@ export const getLeads = async (req, res, next) => {
         } = req.validatedQuery;
 
         const filter = {};
+
         if (archive === "active") {
             filter.isArchived = { $ne: true };
         }
@@ -25,11 +30,10 @@ export const getLeads = async (req, res, next) => {
             filter.isArchived = true;
         }
 
-        // archive === "all" means no archive condition.
-
         if (status) {
             filter.status = status;
         }
+
         if (source) {
             filter.source = source;
         }
@@ -42,6 +46,8 @@ export const getLeads = async (req, res, next) => {
                 { email: searchRegex },
                 { phone: searchRegex },
                 { message: searchRegex },
+                { organisationType: searchRegex },
+                { enquiryType: searchRegex },
                 { source: searchRegex },
             ];
         }
@@ -51,9 +57,7 @@ export const getLeads = async (req, res, next) => {
 
         const [leads, total] = await Promise.all([
             ContactMessage.find(filter)
-                .select(
-                    "_id name email phone message source sourceOrigin status followUpAt isArchived createdAt updatedAt",
-                )
+                .select(LEAD_LIST_FIELDS)
                 .sort({
                     createdAt: direction,
                     _id: direction,
@@ -131,9 +135,7 @@ export const updateLeadStatus = async (req, res, next) => {
                 new: true,
                 runValidators: true,
             },
-        ).select(
-            "_id name email phone message source sourceOrigin status followUpAt isArchived createdAt updatedAt",
-        );
+        ).select(LEAD_LIST_FIELDS);
 
         if (!lead) {
             return res.status(404).json({
@@ -273,6 +275,8 @@ export const createLead = async (req, res, next) => {
                     email: lead.email,
                     phone: lead.phone,
                     message: lead.message,
+                    organisationType: lead.organisationType,
+                    enquiryType: lead.enquiryType,
                     source: lead.source,
                     status: lead.status,
                     followUpAt: lead.followUpAt,

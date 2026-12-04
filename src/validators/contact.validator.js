@@ -1,4 +1,19 @@
+
 import { z } from "zod";
+
+const optionalTextField = (label) =>
+    z.preprocess(
+        (value) =>
+            value == null ||
+            (typeof value === "string" && value.trim() === "")
+                ? undefined
+                : value,
+        z
+            .string()
+            .trim()
+            .max(100, `${label} cannot exceed 100 characters.`)
+            .optional(),
+    );
 
 export const contactFormSchema = z
     .object({
@@ -50,5 +65,9 @@ export const contactFormSchema = z
                     }),
                 "Message contains unsupported characters.",
             ),
+
+        organisationType: optionalTextField("Organisation Type"),
+
+        enquiryType: optionalTextField("Enquiry Type"),
     })
     .strict();

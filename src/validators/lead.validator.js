@@ -1,3 +1,4 @@
+
 import { z } from "zod";
 
 const leadStatuses = [
@@ -7,6 +8,20 @@ const leadStatuses = [
   "Converted",
   "Lost",
 ];
+
+const optionalTextField = (label) =>
+  z.preprocess(
+    (value) =>
+      value == null ||
+      (typeof value === "string" && value.trim() === "")
+        ? undefined
+        : value,
+    z
+      .string()
+      .trim()
+      .max(100, `${label} cannot exceed 100 characters.`)
+      .optional(),
+  );
 
 export const createLeadSchema = z
   .object({
@@ -39,6 +54,10 @@ export const createLeadSchema = z
       .trim()
       .min(10, "Message must contain at least 10 characters.")
       .max(3000, "Message cannot exceed 3000 characters."),
+
+    organisationType: optionalTextField("Organisation Type"),
+
+    enquiryType: optionalTextField("Enquiry Type"),
   })
   .strict();
 
@@ -91,6 +110,3 @@ export const archiveLeadSchema = z
     isArchived: z.boolean(),
   })
   .strict();
-
-
-
